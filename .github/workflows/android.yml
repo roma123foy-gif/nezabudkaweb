@@ -37,6 +37,23 @@ jobs:
           # Firebase для push (необязательно): секрет GOOGLE_SERVICES_JSON
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then echo "$GOOGLE_SERVICES_JSON" > android/app/google-services.json; fi
           cp -r mobile-res/android/res/. android/app/src/main/res/
+          # не даём системному размеру шрифта ломать верстку: масштаб не больше 115%
+          cat > android/app/src/main/java/ru/nezabudka/app/MainActivity.java <<'EOF'
+          package ru.nezabudka.app;
+
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onStart() {
+              super.onStart();
+              if (getBridge() != null && getBridge().getWebView() != null) {
+                android.webkit.WebSettings s = getBridge().getWebView().getSettings();
+                s.setTextZoom(Math.min(s.getTextZoom(), 115));
+              }
+            }
+          }
+          EOF
           npx cap sync android
       - name: Собрать APK
         working-directory: nezabudka/android
