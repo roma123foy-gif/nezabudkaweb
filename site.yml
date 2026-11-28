@@ -1,0 +1,21 @@
+name: Site branch
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Распаковать проект в ветку site
+        run: |
+          unzip -q nezabudka_app.zip
+          rm -rf nezabudka/.github
+          cd nezabudka
+          git init -q -b site
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Сайт из nezabudka_app.zip"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" site
