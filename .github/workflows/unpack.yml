@@ -1,0 +1,38 @@
+name: Распаковать архив в ветку site
+
+on:
+  push:
+    branches: [main]
+    paths: ["*.zip"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Распаковать самый свежий zip и выложить в ветку site
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          ZIP=$(git log -1 --diff-filter=AM --name-only --pretty=format: -- '*.zip' | grep . | head -n1 || true)
+          [ -n "$ZIP" ] || ZIP=$(ls -- *.zip | tail -n1)
+          echo "Беру архив: $ZIP"
+          rm -rf /tmp/x && mkdir /tmp/x && unzip -q "$ZIP" -d /tmp/x
+          PKG=$(find /tmp/x -name package.json -not -path '*/node_modules/*' | awk '{print length, $0}' | sort -n | head -n1 | cut -d' ' -f2-)
+          [ -n "$PKG" ] || { echo "В архиве нет package.json"; exit 1; }
+          APP=$(dirname "$PKG")
+          echo "Приложение: $APP"
+          rm -rf "$APP/.github"
+          cd "$APP"
+          REMOTE="${REMOTE:-https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git}"
+          git init -q -b site
+          git add -A
+          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "Сайт из архива $ZIP"
+          git push -f "$REMOTE" site
