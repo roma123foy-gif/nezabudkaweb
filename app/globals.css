@@ -1,0 +1,258 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  font-size: 16px;
+  /* Android/Chrome сам увеличивает текст в «узких» блоках — отключаем */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: #efe8dc;
+  color: #1f2937;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  /* страница не уезжает вбок, длинные слова переносятся */
+  overflow-x: hidden;
+  overflow-wrap: break-word;
+}
+
+/* Запас по высоте с учётом адресной строки мобильных браузеров */
+@supports (min-height: 100dvh) {
+  .min-h-screen {
+    min-height: 100dvh;
+  }
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Мягкий фон приложения: тёплая бумага с цветными «облаками» */
+.app-bg {
+  background:
+    radial-gradient(
+      520px 320px at 0% -4%,
+      rgba(37, 99, 235, 0.13),
+      transparent 70%
+    ),
+    radial-gradient(
+      460px 300px at 100% 6%,
+      rgba(22, 163, 74, 0.1),
+      transparent 70%
+    ),
+    radial-gradient(
+      520px 380px at 50% 110%,
+      rgba(251, 191, 36, 0.12),
+      transparent 70%
+    ),
+    #faf7f2;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Автозаполнение iOS/Chrome не должно красить поля в жёлтый */
+input:-webkit-autofill,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 40px #fffdf9 inset;
+  -webkit-text-fill-color: #1f2937;
+  transition: background-color 9999s ease-out 0s;
+}
+
+/* Для установленного PWA: контент не заходит под вырез экрана */
+.app-bg {
+  padding-top: env(safe-area-inset-top);
+}
+
+::selection {
+  background: #dbeafe;
+}
+
+/* SOS: только transform/opacity, анимация на GPU, без перерисовки тяжёлых теней */
+@keyframes sos-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+.sos-ring {
+  animation: sos-ring 2.2s ease-out infinite;
+  will-change: transform, opacity;
+}
+.sos-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease-out;
+}
+.sos-btn:active {
+  transform: scale(0.94);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sos-ring {
+    animation: none;
+    opacity: 0.25;
+  }
+}
+
+/* Плавное появление блоков страницы: только transform/opacity, без «залипания» состояния */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Только при первом открытии: после этого блоки не «мигают» при обновлении данных */
+html:not(.entered) main :is(.space-y-3, .space-y-4, .space-y-5, .space-y-6, .space-y-8) > * {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+html:not(.entered) main :is(.space-y-3, .space-y-4, .space-y-5, .space-y-6, .space-y-8) > :nth-child(2) { animation-delay: 60ms; }
+html:not(.entered) main :is(.space-y-3, .space-y-4, .space-y-5, .space-y-6, .space-y-8) > :nth-child(3) { animation-delay: 120ms; }
+html:not(.entered) main :is(.space-y-3, .space-y-4, .space-y-5, .space-y-6, .space-y-8) > :nth-child(4) { animation-delay: 180ms; }
+html:not(.entered) main :is(.space-y-3, .space-y-4, .space-y-5, .space-y-6, .space-y-8) > :nth-child(5) { animation-delay: 240ms; }
+html:not(.entered) main :is(.space-y-3, .space-y-4, .space-y-5, .space-y-6, .space-y-8) > :nth-child(6) { animation-delay: 300ms; }
+html:not(.entered) main :is(.space-y-3, .space-y-4, .space-y-5, .space-y-6, .space-y-8) > :nth-child(n + 7) { animation-delay: 360ms; }
+
+.press {
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    filter 0.2s ease;
+}
+
+/* Экран загрузки: лепестки раскрываются по очереди, затем логотип «дышит» */
+@keyframes splash-petal {
+  from {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.splash-petal {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: splash-petal 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: calc(var(--i) * 0.11s);
+}
+@keyframes splash-core {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.splash-core {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: splash-core 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s backwards;
+}
+@keyframes splash-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+.splash-logo {
+  animation: splash-breathe 3.2s ease-in-out 1.3s infinite;
+}
+@keyframes splash-text {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.splash-text {
+  animation: splash-text 0.7s ease-out 0.7s backwards;
+}
+.splash-text-2 {
+  animation: splash-text 0.7s ease-out 0.95s backwards;
+}
+@keyframes splash-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+.splash-dot {
+  animation: splash-dot 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Внутри Android-приложения нижняя панель поднята над системными кнопками */
+html.native{--native-gap:14px}
+
+@media (prefers-reduced-motion: reduce) {
+  main :is(.space-y-3, .space-y-4, .space-y-5, .space-y-6, .space-y-8) > * { animation: none !important; }
+}
+
+/* Лёгкие эффекты: только transform/opacity, без тяжёлых теней и размытия */
+html { scroll-behavior: smooth; }
+a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+@keyframes pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.18); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.pop { animation: pop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+/* Нажатие на карточку-кнопку */
+button > .shadow-soft { transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
+button:active > .shadow-soft { transform: scale(0.985); }
+
+/* Мягкое «дыхание» главной кнопки действия */
+@keyframes glow {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.015); }
+}
+.glow { animation: glow 2.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pop, .glow { animation: none; }
+  html { scroll-behavior: auto; }
+}
